@@ -24,10 +24,10 @@ Two models are compared on the same data:
 
 ## The app
 
-`app.py` is a single-page Streamlit app:
+`app.py` is a Streamlit app with two pages (the second is in the sidebar):
 
-1. **Premium calculator (top):** enter a customer's details to see the Linear Regression and Random Forest estimates, the difference between them, and the median actual charge of similar customers in the data.
-2. **Model comparison (below):** error metrics, actual against predicted charts, errors by smoking status and age band, and the customers who were charged less than the model figure.
+1. **Premium calculator and model comparison (main page):** enter a customer's details, or pick a customer from the Kaggle data, to see the Linear Regression estimate, the Random Forest estimate and the actual charge from the Kaggle data. Below it: error metrics, actual against predicted charts, and errors by smoking status and age band.
+2. **All customers (second page):** every customer with the actual charge next to both model figures, with filters for customers charged less or more than the model figure, a summary of how many fall each way, and a CSV download.
 
 ```bash
 pip install -r requirements.txt
@@ -48,7 +48,9 @@ streamlit run app.py
 
 | File | Purpose |
 |---|---|
-| `app.py` | Streamlit app |
+| `app.py` | Streamlit app, main page |
+| `pages/2_All_customers.py` | Streamlit app, second page |
+| `common.py` | Data loading and model training shared by both pages |
 | `insurance_premium_prediction.ipynb` | Analysis notebook |
 | `insurance.csv` | Kaggle data |
 | `requirements.txt` | Python packages |
