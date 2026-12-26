@@ -24,10 +24,10 @@ Two models are compared on the same data:
 
 ## The app
 
-`app.py` is a Streamlit app with two tabs:
+`app.py` is a single-page Streamlit app:
 
-1. **Premium calculator:** enter a customer's details to see the Linear Regression and Random Forest estimates, the difference between them, and the median actual charge of similar customers in the data.
-2. **Model comparison:** error metrics, actual against predicted charts, and errors by smoking status and age band.
+1. **Premium calculator (top):** enter a customer's details to see the Linear Regression and Random Forest estimates, the difference between them, and the median actual charge of similar customers in the data.
+2. **Model comparison (below):** error metrics, actual against predicted charts, and errors by smoking status and age band.
 
 ```bash
 pip install -r requirements.txt
