@@ -105,14 +105,31 @@ axes[0].set_ylabel("Predicted charge ($)")
 fig.suptitle("Actual against predicted (the dashed line is a perfect prediction)", fontsize=13)
 st.pyplot(fig)
 
-# where the errors are: by smoking status and age band
+# where the errors are: by smoking status, age band and region (filters work on the customers, then the table is rebuilt)
 seg = X_test.assign(actual=y_test, **{f"{n}": p for n, p in test_preds.items()})
 seg["age band"] = pd.cut(seg["age"], [17, 29, 44, 64], labels=["18-29", "30-44", "45-64"])
+st.subheader("Where the errors are")
+f1, f2, f3 = st.columns(3)
+smoke_pick = f1.multiselect("Smoker", ["no", "yes"], default=["no", "yes"])
+band_pick = f2.multiselect("Age band", ["18-29", "30-44", "45-64"], default=["18-29", "30-44", "45-64"])
+region_pick = f3.multiselect("Region", sorted(seg["region"].unique()), default=sorted(seg["region"].unique()))
+seg = seg[seg["smoker"].isin(smoke_pick) & seg["age band"].isin(band_pick) & seg["region"].isin(region_pick)]
+
 out = []
 for (smoke, band), g in seg.groupby(["smoker", "age band"], observed=True):
-    out.append({"Smoker": smoke, "Age band": band, "Customers": len(g), "Average actual ($)": g["actual"].mean(),
-                "Linear Regression error ($)": mean_absolute_error(g["actual"], g["Linear Regression"]),
-                "Random Forest error ($)": mean_absolute_error(g["actual"], g["Random Forest"])})
-st.subheader("Where the errors are")
-st.dataframe(pd.DataFrame(out).set_index(["Smoker", "Age band"]).style.format("{:,.0f}"))
-st.caption("Error = average absolute difference between the predicted and the actual charge.")
+    row = {"Smoker": smoke, "Age band": band, "Customers": len(g), "Average actual charge ($)": g["actual"].mean()}
+    for name in test_preds:
+        row[f"{name}: average error ($)"] = mean_absolute_error(g["actual"], g[name])
+        row[f"{name}: average over (+) / under (-) ($)"] = (g[name] - g["actual"]).mean()
+    out.append(row)
+if out:
+    st.dataframe(pd.DataFrame(out).set_index(["Smoker", "Age band"]).style.format("{:,.0f}"))
+    st.write(f"{len(seg)} test customers are in the selection.")
+else:
+    st.write("No customers match this selection.")
+st.markdown("""
+* **Average error** is how far the model figure is from the actual charge, in dollars, whichever direction it is wrong. Smaller is better.
+  For each customer the gap is taken without its sign (a $2,000 miss and a $2,000 overshoot both count as 2,000), then averaged.
+* **Average over (+) / under (-)** keeps the sign. A positive number means the model figure is usually above what the customer was charged; a negative number means it is usually below.
+  A model can have a big average error but a small over/under figure if its misses cancel out.
+""")

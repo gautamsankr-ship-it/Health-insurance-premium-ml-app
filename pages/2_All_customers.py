@@ -38,6 +38,10 @@ st.dataframe(pd.DataFrame(summary).set_index("Model").style.format(
     {"Average amount above ($)": "{:,.0f}", "Average amount below ($)": "{:,.0f}"}))
 
 st.subheader("Customer by customer")
+f1, f2 = st.columns(2)
+smoke_pick = f1.multiselect("Smoker", ["no", "yes"], default=["no", "yes"])
+region_pick = f2.multiselect("Region", sorted(df["region"].unique()), default=sorted(df["region"].unique()))
+table = table[table["smoker"].isin(smoke_pick) & table["region"].isin(region_pick)]
 c1, c2, c3 = st.columns(3)
 model_pick = c1.selectbox("Filter by model", list(models))
 direction = c2.selectbox("Show", ["All customers", "Model above actual (charged less than the model figure)",
