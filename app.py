@@ -123,3 +123,23 @@ for (smoke, band), g in seg.groupby(["smoker", "age band"], observed=True):
 st.subheader("Where the errors are")
 st.dataframe(pd.DataFrame(out).set_index(["Smoker", "Age band"]).style.format("{:,.0f}"))
 st.caption("Error = average absolute difference between the predicted and the actual charge.")
+
+# customers who were charged LESS than the model figure (the model over-estimated)
+st.subheader("Customers charged less than the model figure")
+over_rows = []
+for name, pred in test_preds.items():
+    gap = pd.Series(pred - y_test.to_numpy(), index=y_test.index)   # positive = model above the actual charge
+    above = gap[gap > 0]
+    over_rows.append({"Model": name, "Customers": len(above), "Share of test customers": len(above) / len(gap),
+                      "Average amount above actual ($)": above.mean(), "Largest gap ($)": above.max(),
+                      "Above actual by more than $5,000": int((gap > 5000).sum())})
+st.dataframe(pd.DataFrame(over_rows).set_index("Model").style.format(
+    {"Share of test customers": "{:.0%}", "Average amount above actual ($)": "{:,.0f}", "Largest gap ($)": "{:,.0f}"}))
+st.caption("Each row counts test customers whose actual charge was lower than the model's figure, so the model would have over-charged them.")
+
+pick = st.selectbox("Show the ten largest over-estimates for", list(test_preds), key="over_model")
+worst = X_test.assign(actual=y_test, model_figure=test_preds[pick])
+worst["model above actual ($)"] = worst["model_figure"] - worst["actual"]
+worst = worst.sort_values("model above actual ($)", ascending=False).head(10)
+st.dataframe(worst.rename(columns={"actual": "actual charge ($)", "model_figure": "model figure ($)"})
+             .style.format({"bmi": "{:.1f}", "actual charge ($)": "{:,.0f}", "model figure ($)": "{:,.0f}", "model above actual ($)": "{:,.0f}"}))
